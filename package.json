@@ -1,0 +1,65 @@
+{
+  "name": "@hdnet/standard",
+  "version": "0.0.0",
+  "description": "HDNET lint, format and TypeScript settings for JavaScript projects, implementing HSR-8 and HSR-15",
+  "keywords": [
+    "HSR",
+    "hdnet",
+    "oxfmt",
+    "oxlint",
+    "tsconfig"
+  ],
+  "author": "HDNET",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HDNET/standard-js.git"
+  },
+  "files": [
+    "oxlint",
+    "tsconfig",
+    "lint-staged.js",
+    "lint-staged.d.ts",
+    "oxfmt.js",
+    "oxfmt.d.ts"
+  ],
+  "type": "module",
+  "exports": {
+    "./lint-staged": "./lint-staged.js",
+    "./oxfmt": "./oxfmt.js",
+    "./oxlint": "./oxlint/base.js",
+    "./oxlint/react": "./oxlint/react.js",
+    "./oxlint/vue": "./oxlint/vue.js",
+    "./tsconfig/*": "./tsconfig/*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "check:format": "oxfmt --check",
+    "check:script": "oxlint",
+    "check:types": "tsc",
+    "code-check": "node --run check:format && node --run check:script && node --run check:types",
+    "code-fix": "node --run fix:script && node --run fix:format",
+    "fix:format": "oxfmt",
+    "fix:script": "oxlint --fix",
+    "prepack": "tsc --project tsconfig.build.json",
+    "prepare": "husky || exit 0",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@commitlint/cli": "^21.2.3",
+    "@hdnet/commitlint-config": "^2.0.1",
+    "@hdnet/prettier-config": "^3.0.0",
+    "lint-staged": "^17.6.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "husky": "^9.1.7",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

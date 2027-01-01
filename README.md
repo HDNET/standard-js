@@ -1,0 +1,102 @@
+# @hdnet/standard
+
+One package for linting, formatting, TypeScript settings and commit messages in every JavaScript and TypeScript project: Vue, React, Node and AWS CDK. It implements HSR-3, HSR-8 and HSR-15. The PHP counterpart is [`hdnet/standard`](https://github.com/HDNET/standard).
+
+The package brings Oxlint, Oxfmt, lint-staged and commitlint in tested versions. Tests stay in the project (Vitest).
+
+## Installation
+
+Needs Node 22.18 or newer, TypeScript 5 or newer and `"type": "module"` in the `package.json`. Without it, name the two Ox configs `*.config.mts` and the other two `*.config.mjs`.
+
+```sh
+npm install --save-dev @hdnet/standard husky npm-run-all2
+```
+
+pnpm only links the commands of direct dependencies. Install `oxlint`, `oxfmt`, `lint-staged` and `@commitlint/cli` there as well, `oxlint` and `oxfmt` in the version this package pins.
+
+`oxlint.config.ts`
+
+```ts
+import standard from '@hdnet/standard/oxlint'
+import { defineConfig } from 'oxlint'
+
+export default defineConfig({
+  extends: [standard],
+  ignorePatterns: ['constructs'], // .gitignore is respected anyway
+})
+```
+
+Add the rules of the framework after `standard`: `@hdnet/standard/oxlint/vue` or `@hdnet/standard/oxlint/react`. CDK and Node projects need only `standard`.
+
+`oxfmt.config.ts`
+
+```ts
+export { default } from '@hdnet/standard/oxfmt'
+```
+
+To add options: `export default { ...standard, ignorePatterns: [...standard.ignorePatterns, 'constructs'] }`.
+
+`tsconfig.json`
+
+```json
+{
+  "extends": "@hdnet/standard/tsconfig/node.json",
+  "exclude": ["cdk.out", "constructs"]
+}
+```
+
+| File           | For                                       |
+| -------------- | ----------------------------------------- |
+| `node.json`    | CDK and Node, imports with file extension |
+| `browser.json` | Vue and React with Vite                   |
+| `base.json`    | bundled code without a DOM                |
+
+`lint-staged.config.js`
+
+```js
+export { default } from '@hdnet/standard/lint-staged'
+```
+
+`commitlint.config.js`
+
+```js
+export default { extends: ['@hdnet/commitlint-config'] }
+```
+
+## Scripts
+
+```json
+{
+  "check:format": "oxfmt --check",
+  "check:script": "oxlint",
+  "check:types": "tsc",
+  "code-check": "run-p check:*",
+  "code-fix": "run-s fix:script fix:format",
+  "fix:format": "oxfmt",
+  "fix:script": "oxlint --fix",
+  "prepare": "husky || exit 0"
+}
+```
+
+Vue projects use `vue-tsc` for `check:types`.
+
+## Hooks
+
+```sh
+npx husky init
+echo 'npx lint-staged' > .husky/pre-commit
+echo 'npx commitlint --edit "$1"' > .husky/commit-msg
+```
+
+## Migration from ESLint and Prettier
+
+1. Set up the files above, remove ESLint, Prettier and their plugins and configs.
+2. Run `code-fix` and commit the result on its own. Add the commit to `.git-blame-ignore-revs`.
+3. Fix what `code-check` still reports. For large projects, switch a rule off in `oxlint.config.ts` and remove the exception later.
+
+## Limits
+
+- Oxlint checks the script part of Vue files, not the template.
+- Neither tool lints CSS. Projects with a lot of CSS or SCSS keep Stylelint as `check:style`.
+
+See [docs/new-project.md](docs/new-project.md) for the defaults of a new project.
