@@ -14,6 +14,7 @@
     "url": "git+https://github.com/HDNET/standard-js.git"
   },
   "files": [
+    ".editorconfig",
     "oxlint",
     "tsconfig",
     "lint-staged.js",
