@@ -2,7 +2,7 @@
 
 One package for linting, formatting, TypeScript settings and commit messages in every JavaScript and TypeScript project: Vue, React, Node and AWS CDK. It implements HSR-3, HSR-8 and HSR-15. The PHP counterpart is [`hdnet/standard`](https://github.com/HDNET/standard).
 
-The package brings Oxlint, Oxfmt, lint-staged and commitlint in tested versions. Tests stay in the project (Vitest).
+The package brings Oxlint, Oxfmt, Stylelint, lint-staged and commitlint in tested versions. Tests stay in the project (Vitest).
 
 ## Installation
 
@@ -12,7 +12,7 @@ Needs Node 22.18 or newer, TypeScript 5 or newer and `"type": "module"` in the `
 npm install --save-dev @hdnet/standard husky npm-run-all2
 ```
 
-pnpm only links the commands of direct dependencies. Install `oxlint`, `oxfmt`, `lint-staged` and `@commitlint/cli` there as well, `oxlint` and `oxfmt` in the version this package pins.
+pnpm only links the commands of direct dependencies. Install `oxlint`, `oxfmt`, `stylelint`, `lint-staged` and `@commitlint/cli` there as well, `oxlint` and `oxfmt` in the version this package pins.
 
 `oxlint.config.ts`
 
@@ -51,10 +51,19 @@ To add options: `export default { ...standard, ignorePatterns: [...standard.igno
 | `browser.json` | Vue and React with Vite                   |
 | `base.json`    | bundled code without a DOM                |
 
+`stylelint.config.js`, only for projects with styles
+
+```js
+export default { extends: ['@hdnet/standard/stylelint'] }
+```
+
+It covers CSS, Tailwind CSS 4 and the styles in Vue files, and sorts the properties. For SCSS use `@hdnet/standard/stylelint/scss`, which keeps the order of the properties.
+
 `lint-staged.config.js`
 
 ```js
 export { default } from '@hdnet/standard/lint-staged'
+// with Stylelint: export { withStylelint as default } from '@hdnet/standard/lint-staged'
 ```
 
 `commitlint.config.js`
@@ -78,7 +87,15 @@ export default { extends: ['@hdnet/commitlint-config'] }
 }
 ```
 
-Vue projects use `vue-tsc` for `check:types`.
+Vue projects use `vue-tsc` for `check:types`. Projects with styles add Stylelint:
+
+```json
+{
+  "check:style": "stylelint '**/*.{css,pcss,scss,vue}' --ignore-path .gitignore",
+  "code-fix": "run-s fix:script fix:style fix:format",
+  "fix:style": "npm run check:style -- --fix"
+}
+```
 
 ## Hooks
 
@@ -97,6 +114,6 @@ echo 'npx commitlint --edit "$1"' > .husky/commit-msg
 ## Limits
 
 - Oxlint checks the script part of Vue files, not the template.
-- Neither tool lints CSS. Projects with a lot of CSS or SCSS keep Stylelint as `check:style`.
+- `fix:style` sorts CSS properties, which can change the result when a shorthand follows its longhand (`margin-top`, then `margin`). Compare the pages after the first run.
 
 See [docs/new-project.md](docs/new-project.md) for the defaults of a new project.

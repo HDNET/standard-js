@@ -91,6 +91,23 @@ test('Oxfmt formats like HSR-15 and leaves the changelog alone', () => {
   assert.equal(run('cat', 'src/b.ts').output, `export const b = [\n  '${'x'.repeat(60)}',\n  '${'y'.repeat(60)}',\n]\n`)
 })
 
+test('Stylelint checks CSS, SCSS and Vue and knows Tailwind', () => {
+  const config = (name) => write('stylelint.config.js', `export default { extends: ['@hdnet/standard/${name}'] }\n`)
+  write('css/good.css', "@import 'tailwindcss';\n\n@theme {\n  --color-a: #fff;\n}\n")
+  write('css/bad.vue', '<style module>\n.a {\n  colr: red;\n}\n</style>\n')
+  config('stylelint')
+  const good = bin('stylelint', 'css/good.css')
+  assert.equal(good.status, 0, good.output)
+  assert.match(bin('stylelint', 'css/bad.vue').output, /property-no-unknown/)
+
+  write('css/a.scss', '$a: 1px;\n\n.a__b {\n  @include c;\n\n  colr: $a;\n}\n')
+  config('stylelint/scss')
+  const { output } = bin('stylelint', 'css/a.scss')
+  assert.match(output, /property-no-unknown/)
+  assert.match(output, /1 problem /)
+  rmSync(path.join(project, 'css'), { recursive: true })
+})
+
 test('lint-staged fixes scripts and other files', () => {
   run('git', 'add', '.')
   run('git', '-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'Initial')
@@ -115,4 +132,20 @@ test('commitlint applies HSR-3', () => {
   }
   assert.equal(lint('feat: Add the list\n'), 0)
   assert.equal(lint('add the list\n'), 1)
+})
+
+test('lint-staged with Stylelint fixes styles', () => {
+  run('git', 'reset', '-q', '--hard')
+  write('stylelint.config.js', "export default { extends: ['@hdnet/standard/stylelint'] }\n")
+  write('lint-staged.config.js', "export { withStylelint as default } from '@hdnet/standard/lint-staged'\n")
+  write('src/d.css', '.a { color: RED; }\n')
+  write(
+    'src/e.vue',
+    '<script setup>\nconst a = "b"\n</script>\n\n<template>{{ a }}</template>\n\n<style>\n.a { color: RED }\n</style>\n',
+  )
+  run('git', 'add', '.')
+  const { status, output } = bin('lint-staged')
+  assert.equal(status, 0, output)
+  assert.equal(run('git', 'show', ':src/d.css').output, '.a {\n  color: red;\n}\n')
+  assert.match(run('git', 'show', ':src/e.vue').output, /const a = 'b'[^]*color: red;/)
 })

@@ -6,5 +6,5 @@
     "emitDeclarationOnly": true,
     "noEmit": false
   },
-  "include": ["lint-staged.js", "oxfmt.js", "oxlint/*.js"]
+  "include": ["lint-staged.js", "oxfmt.js", "oxlint/*.js", "stylelint/*.js"]
 }
