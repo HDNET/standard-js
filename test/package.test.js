@@ -30,7 +30,7 @@ before(() => {
   write('package.json', '{ "name": "project", "private": true, "type": "module" }')
   execFileSync(
     'npm',
-    ['install', '--no-audit', '--no-fund', '-D', `./${tarball.trim()}`, 'typescript@6', '@types/node@24'],
+    ['install', '--no-audit', '--no-fund', '-D', `./${tarball.trim()}`, 'typescript@6', '@types/node@26'],
     {
       cwd: project,
     },
@@ -81,7 +81,19 @@ test('Vue and React add their own rules', () => {
   assert.match(output, /alt-text/)
 })
 
-test('Oxfmt formats like HSR-15 and leaves the changelog alone', () => {
+test('The NestJS rules keep injected services as value imports', () => {
+  const source =
+    "import { B } from './b.ts'\n\n@Injectable()\nexport class A {\n  constructor(private readonly b: B) {}\n}\n"
+  write('nest/a.ts', source)
+  write('oxlint.config.ts', oxlintConfig(['oxlint', 'oxlint/nest']))
+  bin('oxlint', '--fix', 'nest')
+  write('oxlint.config.ts', oxlintConfig(['oxlint']))
+  const { output } = run('cat', 'nest/a.ts')
+  rmSync(path.join(project, 'nest'), { recursive: true })
+  assert.equal(output, source)
+})
+
+test('Oxfmt applies the code style and leaves the changelog alone', () => {
   write('CHANGELOG.md', '*  a\n')
   write('src/b.ts', `export const b = [\n  "${'x'.repeat(60)}", "${'y'.repeat(60)}"];\n`)
   const { output } = bin('oxfmt', '--check')
@@ -125,7 +137,7 @@ test('lint-staged fixes scripts and other files', () => {
   assert.equal(bin('lint-staged').status, 1)
 })
 
-test('commitlint applies HSR-3', () => {
+test('commitlint checks the message', () => {
   const lint = (message) => {
     write('message', message)
     return bin('commitlint', '--edit', 'message').status

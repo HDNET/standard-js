@@ -1,9 +1,8 @@
 {
   "name": "@hdnet/standard",
   "version": "0.0.0",
-  "description": "HDNET lint, format and TypeScript settings for JavaScript projects, implementing HSR-8 and HSR-15",
+  "description": "HDNET lint, format and TypeScript settings for JavaScript projects",
   "keywords": [
-    "HSR",
     "hdnet",
     "oxfmt",
     "oxlint",
@@ -28,6 +27,7 @@
     "./lint-staged": "./lint-staged.js",
     "./oxfmt": "./oxfmt.js",
     "./oxlint": "./oxlint/base.js",
+    "./oxlint/nest": "./oxlint/nest.js",
     "./oxlint/react": "./oxlint/react.js",
     "./oxlint/vue": "./oxlint/vue.js",
     "./tsconfig/*": "./tsconfig/*",
@@ -69,7 +69,7 @@
     "stylelint-order": "^9.0.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "husky": "^9.1.7",
     "typescript": "^6.0.3"
   },

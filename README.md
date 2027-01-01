@@ -1,6 +1,6 @@
 # @hdnet/standard
 
-One package for linting, formatting, TypeScript settings and commit messages in every JavaScript and TypeScript project: Vue, React, Node and AWS CDK. It implements HSR-3, HSR-8 and HSR-15. The PHP counterpart is [`hdnet/standard`](https://github.com/HDNET/standard).
+One package for linting, formatting, TypeScript settings and commit messages in every JavaScript and TypeScript project: Vue, React, NestJS, Node and AWS CDK. The PHP counterpart is [`hdnet/standard`](https://github.com/HDNET/standard).
 
 The package brings Oxlint, Oxfmt, Stylelint, lint-staged and commitlint in tested versions. Tests stay in the project (Vitest).
 
@@ -26,7 +26,11 @@ export default defineConfig({
 })
 ```
 
-Add the rules of the framework after `standard`: `@hdnet/standard/oxlint/vue` or `@hdnet/standard/oxlint/react`. CDK and Node projects need only `standard`.
+Add the rules of the framework after `standard`: `@hdnet/standard/oxlint/vue`, `/react` or `/nest`. CDK and Node projects need only `standard`.
+
+NestJS needs its addition. Without it, `oxlint --fix` turns injected services into type imports and breaks the dependency injection.
+
+In a monorepo, put an `oxlint.config.ts` into every app. Oxlint uses the one closest to the file.
 
 `oxfmt.config.ts`
 
@@ -48,6 +52,7 @@ To add options: `export default { ...standard, ignorePatterns: [...standard.igno
 | File           | For                                       |
 | -------------- | ----------------------------------------- |
 | `node.json`    | CDK and Node, imports with file extension |
+| `nest.json`    | NestJS, set `outDir` and `rootDir`        |
 | `browser.json` | Vue and React with Vite                   |
 | `base.json`    | bundled code without a DOM                |
 
